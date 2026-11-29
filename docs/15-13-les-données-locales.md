@@ -98,6 +98,10 @@ Dans cet exemple complet, `App` initialise la base, charge les catégories et pe
 ```tsx title="App.tsx"
 import React, {useEffect, useState} from 'react';
 import {Button, Text, TextInput, View} from 'react-native';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
 import type {Categorie} from './src/models/Categorie';
 import {
   ajouterCategorie,
@@ -108,82 +112,62 @@ import {
 const App = () => {
   const [categories, setCategories] = useState<Categorie[]>([]);
   const [description, setDescription] = useState('');
-  const [prete, setPrete] = useState(false);
-  const [enregistrement, setEnregistrement] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    let actif = true;
-
     const charger = async () => {
       try {
         await initialiserBD();
         const categoriesBD = await getCategories();
-        if (actif) {
-          setCategories(categoriesBD);
-          setPrete(true);
-        }
+        setCategories(categoriesBD);
       } catch (error) {
         console.error('Erreur lors du chargement des catégories', error);
-        if (actif) {
-          setErreur('Impossible de charger les catégories.');
-        }
       }
     };
 
+    // Appel de la fonction asynchrone pour charger les catégories: valeur de retour (Promise) ignorée
     void charger();
-    return () => {
-      actif = false;
-    };
   }, []);
 
   const ajouter = async () => {
-    const texte = description.trim();
-    if (!texte) {
-      setErreur('Entrez une description.');
+    if (!description) {
+      console.error('Entrez une description.');
       return;
     }
 
-    setEnregistrement(true);
-    setErreur(null);
     try {
-      const categorie = await ajouterCategorie(texte);
-      setCategories(liste => [...liste, categorie]);
+      const categorie = await ajouterCategorie(description);
+      setCategories([...categories, categorie]);
       setDescription('');
     } catch (error) {
       console.error("Erreur lors de l'ajout de la catégorie", error);
-      setErreur("Impossible d'ajouter la catégorie.");
-    } finally {
-      setEnregistrement(false);
     }
   };
 
   return (
-    <View>
-      <Text>Catégories</Text>
-      {categories.map(categorie => (
-        <Text key={categorie.id}>{categorie.description}</Text>
-      ))}
-      <TextInput
-        value={description}
-        onChangeText={setDescription}
-        placeholder="Nouvelle catégorie"
-        editable={prete && !enregistrement}
-      />
-      <Button
-        title="Ajouter"
-        onPress={ajouter}
-        disabled={!prete || enregistrement}
-      />
-      {erreur && <Text>{erreur}</Text>}
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={{flex: 1, paddingHorizontal: 16}}>
+        <View>
+          <Text>Catégories</Text>
+          {categories.map(categorie => (
+            <Text key={categorie.id}>{categorie.description}</Text>
+          ))}
+          <TextInput
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Nouvelle catégorie"
+          />
+          <Button
+            title="Ajouter"
+            onPress={ajouter}
+          />
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 
 export default App;
 ```
-
-La variable `actif` évite de modifier l'état si le composant est démonté pendant le chargement. Les erreurs sont affichées et consignées dans la console.
 
 ## Pour plus d'information
 
