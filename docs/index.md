@@ -22,7 +22,7 @@
 [12. Les données locales](15-13-les-données-locales.md)  
 [14. Formulaire React Native](17-15-formulaire-react-native.md)  
 [15. Confirmation avant suppression](18-16-confirmation-avant-suppression.md)  
-[16. Quelques réflexions](19-17-quelques-réflexions.md)  
+[16. Exercice 4 - CRUD](19-17-exercice-4-crud.md)  
 
 ## Étendre et approfondir
 

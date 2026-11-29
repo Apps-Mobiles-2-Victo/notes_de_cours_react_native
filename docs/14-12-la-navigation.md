@@ -97,13 +97,13 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Edit'>;
 
  
 
-const EditScreen = ({route, navigation}: Props) => {  
-  const {id} = route.params;  
+const EditScreen = (props: Props) => {  
+  const id = props.route.params.id;  
   return (  
     <>  
       <Text>{JSON.stringify(id)}</Text>  
       <Button  
-        onPress={() => navigation.navigate('Home')}  
+        onPress={() => props.navigation.navigate('Home')}  
         title="Accueil"  
       />  
     </>  
@@ -199,8 +199,8 @@ type Props = AjouterProps | ModifierProps;
 
  
 
-const Formulaire = ({route, navigation}: Props) => {  
-  const {id} = route.params ?? { id: null };  
+const Formulaire = (props: Props) => {  
+  const id = props.route.params?.id ?? null;  
   ...  
 };  
   
@@ -249,12 +249,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
  
 
-const HomeScreen = ({route, navigation}: Props) => {  
+const HomeScreen = (props: Props) => {  
   ...  
   return (  
     ...  
     <Button  
-      onPress={() => navigation.navigate('PageDeux')}  
+      onPress={() => props.navigation.navigate('PageDeux')}  
       title="Page deux"  
     />  
     ...  
@@ -262,11 +262,20 @@ const HomeScreen = ({route, navigation}: Props) => {
 };
 ```
 
+
 Ou, si la route n'a aucun paramètre :
 
 ```tsx title="HomeScreen.tsx"
-const HomeScreen = ({navigation}: Props) => {  
+const HomeScreen = (props: Props) => {  
   ...  
+  return (  
+    ...  
+    <Button  
+      onPress={() => props.navigation.navigate('PageDeux')}  
+      title="Page deux"  
+    />  
+    ...  
+  );  
 };
 ```
 
@@ -343,6 +352,34 @@ const BarreNavigation = (props: BarreNavigationProps) => {
     ...  
   );  
 };
+
+## Exemple avec destructuration
+
+Les exemples précédents utilisent l'objet `props` explicitement. Il est aussi possible de
+destructurer directement les propriétés reçues par le composant. Dans l'exemple suivant,
+`{route, navigation}` extrait les propriétés `route` et `navigation` de l'objet reçu. On peut
+ensuite utiliser `route` et `navigation` directement, sans écrire `props.route` ou
+`props.navigation`.
+
+```tsx title="DetailScreen.tsx"
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+...
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
+
+const DetailScreen = ({route, navigation}: Props) => {
+  ...
+  return (
+    ...
+    <Text>{JSON.stringify(route.params)}</Text>
+    <Button
+      onPress={() => navigation.navigate('PageDeux')}
+      title="Page deux"
+    />
+    ...
+  );
+};
+```
 
 ## Pour plus d'information
 
