@@ -20,10 +20,13 @@ Studio.
 
 3. Exécutez un écran ou une action de l'application qui crée la base de données SQLite.
 4. Dans Android Studio, ouvrez **View > Tool Windows > Device Explorer**.
+
+![dev explorer](assets/AppsMobiles2_AndroidStudio_Device_Explorer.png)
+
 5. Parcourez le système de fichiers jusqu'au chemin suivant :
 
    ```text
-   /data/data/<nom du package>/files/<nom de la base de données>.db
+   /data/data/<nom du package>/files/<nom_bd>.db
    ```
 
 6. Cliquez avec le bouton droit sur le fichier, puis choisissez **Save As...** pour en
