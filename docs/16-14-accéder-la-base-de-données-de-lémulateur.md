@@ -1,39 +1,35 @@
-# 13. Accéder à la base de données de l'émulateur
+# Accéder à la base de données SQLite de l'émulateur Android
 
-## 13.1 Base de données de l'émulateur Android { #base-de-donnees-android }
+`react-native-nitro-sqlite` ne permet pas d'accéder à la base de données à partir de l'App
+Inspector. Pour explorer la base de données, utilisez plutôt le **Device Explorer** d'Android
+Studio.
 
-Lorsque vous développez une application Android avec React Native, c'est Android Studio qui est responsable de l'émulateur.
+## Copier la base de données
 
-C'est le même logiciel qui permet de voir la base de données présente sur l'émulateur et ce, même si l'application a été lancée depuis une fenêtre Terminal plutôt que directement dans l'application.
+1. Construisez le projet en mode **debug** :
 
-Pour accéder à la base de données de l'émulateur, consultez la section [Base de données de l'émulateur Android](#base-de-donnees-android).
+   ```bash
+   ./scripts/build-android-app-wsl.sh --debug <nom_projet>
+   ```
 
-Si vous désirez effectuer une copie de la base de données ou encore la supprimer de l'émulateur, vous devez connaître son namespace, au format d'un nom de domaine en format inverse.
+2. Lancez l'application en mode **debug** :
 
-C'est React Native qui s'est chargé de donner un nom par défaut. Cette information est disponible dans le fichier MonProjet/android/app/build.gradle.
+   ```bash
+   ./scripts/run-android-app-wsl.sh --debug <nom_projet>
+   ```
 
-```groovy title="build.gradle"
-...
+3. Exécutez un écran ou une action de l'application qui crée la base de données SQLite.
+4. Dans Android Studio, ouvrez **View > Tool Windows > Device Explorer**.
+5. Parcourez le système de fichiers jusqu'au chemin suivant :
 
- 
+   ```text
+   /data/data/<nom du package>/files/<nom de la base de données>.db
+   ```
 
-android {  
-  ndkVersion rootProject.ext.ndkVersion  
-  buildToolsVersion rootProject.ext.buildToolsVersion  
-  compileSdk rootProject.ext.compileSdkVersion
+6. Cliquez avec le bouton droit sur le fichier, puis choisissez **Save As...** pour en
+   enregistrer une copie sur votre ordinateur.
 
- 
+## Explorer la copie
 
-  namespace "com.monprojet"  
-  defaultConfig {  
-    applicationId "com.monprojet"  
-    minSdkVersion rootProject.ext.minSdkVersion  
-    targetSdkVersion rootProject.ext.targetSdkVersion  
-    versionCode 1  
-    versionName "1.0"  
- }  
-```
- ...  
-}
-
-Une fois cette information connue, vous pouvez appliquer la technique pour retrouver les fichiers de la base de données dans Android Studio, décrite dans la section [Base de données de l'émulateur Android](#base-de-donnees-android).
+Ouvrez la copie avec `sqlite3` en ligne de commande, DBeaver ou tout autre outil permettant
+d'explorer une base de données SQLite.
