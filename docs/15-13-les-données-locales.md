@@ -41,27 +41,26 @@ export const getDBConnection = () => {
 export const initialiserBD = async () => {
   const db = getDBConnection();
 
-  await db.transaction(async tx => {
-    await tx.executeAsync(`
-      CREATE TABLE IF NOT EXISTS categories (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        description TEXT NOT NULL
-      )
-    `);
+  await db.executeAsync(`
+    CREATE TABLE IF NOT EXISTS categories (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      description TEXT NOT NULL
+    )
+  `);
 
-    const resultat = await tx.executeAsync<Categorie>(
-      'SELECT id, description FROM categories LIMIT 1',
-    );
+  const resultat = await db.executeAsync<Categorie>(
+    'SELECT id, description FROM categories LIMIT 1',
+  );
 
-    if (resultat.rows.length === 0) {
-      for (const description of ['Catégorie 1', 'Catégorie 2', 'Catégorie 3']) {
-        await tx.executeAsync(
-          'INSERT INTO categories (description) VALUES (?)',
-          [description],
-        );
-      }
+  // Si aucune catégorie n'existe, ajouter les catégories de départ.
+  if (resultat.rows.length === 0) {
+    for (const description of ['Catégorie 1', 'Catégorie 2', 'Catégorie 3']) {
+      await db.executeAsync(
+        'INSERT INTO categories (description) VALUES (?)',
+        [description],
+      );
     }
-  });
+  }
 };
 
 export const getCategories = async (): Promise<Categorie[]> => {
@@ -85,9 +84,11 @@ export const ajouterCategorie = async (description: string): Promise<Categorie> 
 };
 ```
 
-`executeAsync` retourne une promesse : utilisez `await` pour attendre le résultat. Les lignes d'une requête `SELECT` se trouvent dans `resultat.rows._array`. Le type `<Categorie>` décrit la forme attendue, mais ne valide pas les données retournées.
+`executeAsync` retourne une promesse : utilisez `await` pour attendre le résultat. Les fonctions *async* retournent toujours une promesse, *Promise<void>* par défaut (ex: *initialiserBD*). 
 
-La transaction regroupe la création de la table et l'ajout des catégories initiales. Elle évite aussi de les insérer deux fois si l'initialisation est lancée plusieurs fois en même temps. Si une opération échoue, la transaction est annulée. Les catégories initiales sont ajoutées lorsque la table est vide, y compris si toutes les catégories ont été supprimées.
+Les lignes d'une requête `SELECT` se trouvent dans `resultat.rows._array`. Le type `<Categorie>` décrit la forme attendue, mais ne valide pas les données retournées.
+
+Ici, chaque requête est exécutée séparément, sans transaction. Les catégories initiales sont ajoutées lorsque la table est vide, y compris si toutes les catégories ont été supprimées. Si l'initialisation peut être lancée plusieurs fois en même temps, une transaction est préférable pour regrouper la vérification et les insertions et éviter des doublons.
 
 Les `?` sont des paramètres : leurs valeurs sont fournies séparément dans un tableau. Utilisez cette technique pour les valeurs provenant de l'utilisateur, plutôt que de les insérer directement dans la chaîne SQL. Après un `INSERT`, `insertId` contient l'identifiant généré lorsqu'il est disponible.
 
