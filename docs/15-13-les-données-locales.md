@@ -126,7 +126,7 @@ const App = () => {
     };
 
     // Appel de la fonction asynchrone pour charger les catégories: valeur de retour (Promise) ignorée
-    void charger();
+    charger();
   }, []);
 
   const ajouter = async () => {
