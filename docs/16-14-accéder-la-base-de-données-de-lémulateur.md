@@ -4,6 +4,10 @@
 Inspector. Pour explorer la base de données, utilisez plutôt le **Device Explorer** d'Android
 Studio.
 
+!!! Note
+    Les images système Android avec Google Play Store ne permettent pas par défaut d'accéder aux données privées des applications dans `/data/data` avec le Device Explorer. Cet accès est possible uniquement pour les applications installées en mode **debug**.
+
+
 ## Copier la base de données
 
 1. Construisez le projet en mode **debug** :
