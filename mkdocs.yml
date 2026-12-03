@@ -64,6 +64,7 @@ nav:
 - Construire une application:
   - 11. La navigation: 14-12-la-navigation.md
   - 12. Les données locales: 15-13-les-données-locales.md
+  - 13. Accéder à la base de données SQLite de l'émulateur Android: 16-14-accéder-la-base-de-données-de-lémulateur.md
   - 14. Formulaire React Native: 17-15-formulaire-react-native.md
   - 15. Confirmation avant suppression: 18-16-confirmation-avant-suppression.md
   - 16. Exercice 4 - CRUD: 19-17-exercice-4-crud.md
